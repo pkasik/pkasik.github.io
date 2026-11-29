@@ -546,7 +546,8 @@ body { font-size: 16px; }
 .actionbar .btn.go { flex: 1; background: var(--amber); border-color: var(--amber); color: var(--amber-ink); font-size: 18px; gap: 10px; }
 .actionbar .btn.go svg { width: 16px; height: 16px; }
 .actionbar .btn.go[hidden] + .btn { flex: 1; }
-body.has-bar { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+/* The page stops at the top of the bar (79px: its button, padding and rule), so its scrollbar does not run on underneath. */
+body.has-bar { height: calc(100% - 79px); padding-bottom: 25px; }
 /* neighbouring recipes sit fully off-screen now that a card has no edge of its own */
 .rail { gap: 32px; }
 /* the timer on paper until its own stage: dark outline, orange water */
@@ -1294,7 +1295,7 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
       <button class="btn primary" id="goSignIn" type="button" hidden>Sign in</button>
     </div>
     <p class="guide-note" id="deckCounts"></p>
-    <p class="guide-note build" id="buildNo">Version 85</p>
+    <p class="guide-note build" id="buildNo">Version 86</p>
   </div>
 </dialog>
 
@@ -2206,7 +2207,7 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
   // The recipe shown beside a deck belongs to that deck: the first card of the Filter or Espresso list if the current one is from the other.
   const firstOfDeck = () => { const live = state.coffees.findIndex((c) => kindOf(c) === state.kind && !c.archived); return live >= 0 ? live : state.coffees.findIndex((c) => kindOf(c) === state.kind); };
   const settleActive = () => { if (kindOf(state.coffees[state.active]) === state.kind) return; const any = firstOfDeck(); if (any >= 0) state.active = any; };
-  const paintCurrent = () => { const on = document.body.classList.contains("split"); $("grid").querySelectorAll(".tile[data-i]").forEach((t) => { if (on && Number(t.dataset.i) === state.active) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
+  const paintCurrent = (i = state.active) => { const on = document.body.classList.contains("split"); $("grid").querySelectorAll(".tile[data-i]").forEach((t) => { if (on && Number(t.dataset.i) === i) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); }); };
   WIDE.addEventListener("change", () => { if (split() && state.view === "grid") { settleActive(); renderRail(); updateNav(); showView("card"); } else { paintBar(); paintCurrent(); renderGrid(); } });
   // Dark mode: on or off, kept on this device. The browser's own chrome (status bar, form controls) is told as well.
   const paintTheme = () => {
@@ -2231,9 +2232,9 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
     $("abStartText").textContent = esp ? "Start shot" : "Start brew";
   };
   $("abStart").addEventListener("click", () => { const c = state.coffees[state.active]; if (c) openTimer(c.id); });
+  const paintDots = (i = state.active) => { [...dots.children].forEach((d) => d.setAttribute("aria-current", String(Number(d.dataset.i) === i))); };
   const updateNav = () => {
-    paintBar(); fitRail();
-    [...dots.children].forEach((d) => d.setAttribute("aria-current", String(Number(d.dataset.i) === state.active)));
+    paintBar(); fitRail(); paintDots();
     $("logName").textContent = state.coffees[state.active]?.name || "";
   };
 
@@ -2526,20 +2527,29 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
   // A swipe is over when the finger is up and the row has stopped moving. Only then is the recipe in view taken as the current one
   // (which resizes the row and loads its log): doing that mid-swipe moved the page under the finger and could leave a recipe half across.
   // If the row does come to rest between two recipes, it is pulled to the nearer one, once.
-  let railTouch = false, railNudged = false;
-  const railRest = () => { clearTimeout(scrollT); scrollT = setTimeout(settleRail, 120); };
+  // The dots and the deck list do not wait for that: they follow the row as it moves, changing as a recipe passes half way. They only
+  // mark where you are, so nothing on the page shifts. (Only for a swipe; a tap on a dot or an arrow key marks its target straight away.)
+  let railTouch = false, railNudged = false, railByHand = false, railMarked = -1;
+  const railStep = () => (rail.children[0]?.getBoundingClientRect().width || 1) + 32;
+  const markAhead = () => {
+    if (!railByHand) return;
+    const i = globalIndex(Math.round(rail.scrollLeft / railStep()));
+    if (i < 0 || i === railMarked) return;
+    railMarked = i; paintDots(i); paintCurrent(i);
+  };
+  const railRest = () => { markAhead(); clearTimeout(scrollT); scrollT = setTimeout(settleRail, 120); };
   const settleRail = () => {
     if (railTouch) return;
-    const w = rail.children[0]?.getBoundingClientRect().width || 1, n = Math.round(rail.scrollLeft / (w + 32)), at = n * (w + 32);
+    const n = Math.round(rail.scrollLeft / railStep()), at = n * railStep();
     if (Math.abs(rail.scrollLeft - at) > 3 && !railNudged) { railNudged = true; rail.scrollTo({ left: at, behavior: "smooth" }); railRest(); return; }
-    railNudged = false;
+    railNudged = false; railByHand = false;
     const i = globalIndex(n);
-    if (i >= 0 && i !== state.active) {
-      state.active = i; updateNav(); subscribeBrews();
-      window.scrollTo({ top: 0, behavior: "instant" }); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; liftRail(); // the recipe that came in is now simply at the top
-    }
+    if (i < 0 || i === state.active) { paintDots(); paintCurrent(); return; } // back where it started
+    state.active = i; updateNav(); subscribeBrews();
+    window.scrollTo({ top: 0, behavior: "instant" }); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; liftRail(); // the recipe that came in is now simply at the top
   };
-  rail.addEventListener("touchstart", () => { railTouch = true; railNudged = false; clearTimeout(scrollT); }, { passive: true });
+  rail.addEventListener("touchstart", () => { railTouch = true; railNudged = false; railByHand = true; railMarked = state.active; clearTimeout(scrollT); }, { passive: true });
+  rail.addEventListener("wheel", (e) => { if (railByHand || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; railByHand = true; railMarked = state.active; }, { passive: true });
   ["touchend", "touchcancel"].forEach((ev) => rail.addEventListener(ev, () => { railTouch = false; railRest(); }, { passive: true }));
   rail.addEventListener("scroll", railRest, { passive: true });
   const settingsCoffee = () => state.coffees.find((x) => x.id === state.settingsFor);
