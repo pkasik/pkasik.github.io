@@ -865,7 +865,7 @@ body.split .tile .rdots { display: none; }
 .brew .head .tools svg { width: 20px; height: 20px; } .brew .head .tools .rm { color: var(--danger); }
 
 #accountTitle:focus { outline: none; } #addCard.row { min-height: 0; }
-#t_name:focus, #guideTitle:focus { outline: none; }
+#t_name:focus, .guide-head h2:focus { outline: none; }
 /* Foot of the recipe: brew log, log a brew, edit, archive. One row of icon buttons, each with a one-word caption. */
 .card-log { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
 .card-log .tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-height: 68px; padding: 10px 4px; border: 0; border-radius: 14px; background: var(--chip); color: var(--fg); font: 500 13px/1.1 var(--body); white-space: nowrap; }
@@ -1352,7 +1352,7 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
       <button class="btn primary" id="goSignIn" type="button" hidden>Sign in</button>
     </div>
     <p class="guide-note" id="deckCounts"></p>
-    <p class="guide-note build" id="buildNo">Version 88</p>
+    <p class="guide-note build" id="buildNo">Version 89</p>
   </div>
 </dialog>
 
@@ -2712,7 +2712,7 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
   $("openGuide").addEventListener("click", () => {
     const shown = state.view !== "grid" ? state.coffees[state.active] : null;
     if (shown) showGuideTab(grinderFor(shown));
-    $("accountDialog").close(); $("guideDialog").showModal(); $("guideTitle").focus({ preventScroll: true });
+    $("guideDialog").showModal(); $("guideTitle").focus({ preventScroll: true });
   });
   $("guideTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) showGuideTab(b.dataset.tab); });
   $("closeGuide").addEventListener("click", () => $("guideDialog").close());
@@ -2728,9 +2728,10 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
   };
   $("openVarieties").addEventListener("click", () => {
     paintVarieties();
-    $("accountDialog").close(); $("varietyDialog").showModal(); $("varietyDialog").scrollTop = 0; $("varietyTitle").focus({ preventScroll: true });
+    $("varietyDialog").showModal(); $("varietyDialog").scrollTop = 0; $("varietyTitle").focus({ preventScroll: true });
   });
   $("closeVarieties").addEventListener("click", () => $("varietyDialog").close());
+  ["guideDialog", "varietyDialog"].forEach((id) => $(id).addEventListener("close", () => { if ($("accountDialog").open) $("accountTitle").focus({ preventScroll: true }); }));
   $("grinderSeg").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-g]"); if (!b || b.hidden) return;
     const c = settingsCoffee(); if (!c) return;
