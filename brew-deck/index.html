@@ -706,8 +706,8 @@ label.f input[type="search"] { background: var(--chip); min-height: 48px; border
 .who { border: 0; border-radius: 14px; background: var(--bg); padding: 14px 16px; }
 .who .k { font: 600 12.5px/1.2 var(--body); letter-spacing: .06em; } .who .v { font: 500 15.5px/1.3 var(--body); }
 /* Grind guide: one grinder at a time, its two anchor numbers first */
-#guideDialog, #varietyDialog { background: var(--bg); }
-@media (max-width: 620px) { #guideDialog, #varietyDialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; } .guide { padding-top: calc(22px + env(safe-area-inset-top, 0px)); } }
+#guideDialog, #varietyDialog, #processDialog { background: var(--bg); }
+@media (max-width: 620px) { #guideDialog, #varietyDialog, #processDialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; } .guide { padding-top: calc(22px + env(safe-area-inset-top, 0px)); } }
 .guide { background: transparent; border-radius: 0; padding: 22px; gap: 16px; }
 .guide h2 { font: 500 27px/1.1 var(--display); }
 .guide-head .btn { border: 0; padding: 0 4px; color: var(--accent-text); }
@@ -927,7 +927,7 @@ body.signed-out .auth { margin-top: 8px; }
 /* Signed out: no recipe, no Start bar, no recipe bar, whatever the script last showed. */
 body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { display: none !important; }
 /* Varieties guide: the Grind guide's cards, with a line for where the tree grows and one for the coffees in the deck that are it. */
-#varietyDialog { width: min(680px, 100vw); }
+#varietyDialog, #processDialog { width: min(680px, 100vw); }
 .v-intro { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
 .variety-grid b { font-size: 19px; }
 .variety-grid .v-where { display: block; margin-top: 4px; font: 500 13px/1.35 var(--body); color: var(--accent-text); }
@@ -1046,6 +1046,38 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
     </div>
     <h3 class="guide-sub">The other species</h3>
     <p class="v-intro">Robusta (Coffea canephora) is hardier, has about twice the caffeine and tastes heavier and more bitter; it goes into espresso blends and instant coffee. Liberica and its relative Excelsa are rare, with big beans and a smoky, jackfruit-like cup, grown mostly in Malaysia and the Philippines. Eugenioides, one of Arabica’s two parents, is very sweet, very low in caffeine and seen now and then in competitions.</p>
+  </section>
+  </dialog>
+  <dialog id="processDialog" aria-labelledby="processTitle">
+  <section class="guide">
+    <div class="guide-head"><h2 id="processTitle" tabindex="-1">Processing</h2><button class="iconbtn" id="closeProcess" type="button" aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <p class="v-intro">Processing is how the bean is taken out of the coffee cherry and dried. There are three core methods, and nearly everything else on a bag is a variation of one of them or a fermentation step added on top. The further down this list you go, the more the process shapes the taste and the less the origin does.</p>
+    <h3 class="guide-sub">The three core methods</h3>
+    <div class="guide-grid variety-grid">
+      <div data-match="washed|wet process"><b>Washed</b><span class="v-where">Clean, bright, clear acidity</span><p>Also called wet process. The skin and fruit are stripped off within hours of picking, the sticky layer left on the bean is fermented loose in tanks for a day or two, and the beans are washed and then dried. With the fruit gone early, what you taste is the bean: its origin and variety show most clearly here. “Fully washed” means the same thing.</p><p class="v-deck" hidden></p></div>
+      <div data-match="^(?!.*pulped).*natural|dry process"><b>Natural</b><span class="v-where">Heavy body, sweet, berry and tropical fruit, sometimes winey</span><p>Also called dry process, and the oldest method. The whole cherry is dried intact for three to four weeks, like a raisin, and the dried fruit is hulled off afterwards. The bean sits in fermenting fruit the whole time, which gives sweetness, body and fruit flavours. Done carelessly it turns boozy or sour. Bolivia calls it coco natural.</p><p class="v-deck" hidden></p></div>
+      <div data-match="honey|pulped"><b>Honey</b><span class="v-where">Sweet and round, softer acidity</span><p>The skin is removed but some or all of the sticky layer, the mucilage, stays on the bean while it dries. No honey is involved; the name comes from the feel of the beans. The cup lands between washed and natural. Brazil does the same thing under the name pulped natural.</p><p class="v-deck" hidden></p></div>
+    </div>
+    <h3 class="guide-sub">Variations</h3>
+    <div class="guide-grid variety-grid">
+      <div data-match="(white|yellow|gold|red|black) honey"><b>White, yellow, red, black honey</b><span class="v-where">From nearly washed to nearly natural</span><p>The colours describe how much mucilage is left on and how slowly the beans are dried. White and yellow keep little and dry fast, so they taste close to washed. Red and black keep most of it and dry slowly in shade, so they taste heavier, sweeter and fruitier. Mostly a Costa Rican way of labelling.</p><p class="v-deck" hidden></p></div>
+      <div data-match="double|kenya"><b>Double washed</b><span class="v-where">Very clean, intense acidity</span><p>The Kenyan method. After the usual fermentation and wash, the beans are soaked again in clean water for up to a day before drying. It is part of why Kenyan coffee tastes so clear and sharp. Rwanda and Burundi often do the same.</p><p class="v-deck" hidden></p></div>
+      <div data-match="wet[- ]?hull|giling|semi[- ]?washed"><b>Wet-hulled</b><span class="v-where">Earthy, herbal, heavy, low acidity</span><p>Giling Basah, the Indonesian method. The beans are washed and only partly dried, then the parchment layer is stripped while they are still soft and wet, and they finish drying bare. It suits a climate too humid for slow drying and gives Sumatran coffee its deep, earthy, almost savoury taste.</p><p class="v-deck" hidden></p></div>
+    </div>
+    <h3 class="guide-sub">Fermentation add-ons</h3>
+    <div class="guide-grid variety-grid">
+      <div data-match="anaerobic|anoxic|underwater"><b>Anaerobic</b><span class="v-where">Intense, boozy, tropical, sometimes cinnamon-like</span><p>Cherries or pulped beans are fermented in sealed tanks with the oxygen pushed out, for anything from a day to a week. Different microbes take over and the flavours get louder and stranger. It is always combined with a core method, so you see anaerobic natural, anaerobic washed and anaerobic honey. Underwater ferments, with everything kept submerged, work the same way.</p><p class="v-deck" hidden></p></div>
+      <div data-match="carbonic"><b>Carbonic maceration</b><span class="v-where">Bright red fruit, wine-like</span><p>Borrowed from Beaujolais winemaking. Whole cherries are sealed in a tank flushed with carbon dioxide, so fermentation starts inside each intact cherry. Compared with a plain anaerobic lot it tends to taste cleaner and more like red wine or berries.</p><p class="v-deck" hidden></p></div>
+      <div data-match="lactic|extended|long ferment|hour"><b>Extended and lactic fermentation</b><span class="v-where">More fruit, creamier body</span><p>A longer ferment than usual, often 72 hours or more and kept cool so it does not spoil. Lactic lots are steered towards the bacteria that make yoghurt sour, which gives a creamy feel and a soft, rounded acidity.</p><p class="v-deck" hidden></p></div>
+      <div data-match="yeast|inoculat"><b>Yeast inoculation</b><span class="v-where">Depends on the yeast: florals, citrus or stone fruit</span><p>Instead of relying on whatever microbes are on the fruit, the producer adds a chosen yeast, as brewers and winemakers do. The aim is as much consistency from one batch to the next as a particular flavour.</p><p class="v-deck" hidden></p></div>
+      <div data-match="thermal"><b>Thermal shock</b><span class="v-where">Very aromatic, floral, candy-like</span><p>A Colombian technique. The beans are rinsed with hot water and then cold water during or after fermentation, which is said to open the bean up and then lock in the aromas. Usually comes with long anaerobic ferments.</p><p class="v-deck" hidden></p></div>
+      <div data-match="co-?ferment|infus"><b>Co-fermented and infused</b><span class="v-where">Tastes of what was added</span><p>Fruit, spices, hops or other flavourings go into the tank with the coffee. The result can taste strikingly of passion fruit, cinnamon or lychee. It divides people, and some competitions do not allow it, because the flavour no longer comes from the coffee.</p><p class="v-deck" hidden></p></div>
+    </div>
+    <h3 class="guide-sub">Also on the label</h3>
+    <div class="guide-grid variety-grid">
+      <div data-match="decaf|swiss water|sugar ?cane|\bea\b"><b>Decaf</b><span class="v-where">Swiss Water · sugarcane (EA) · CO₂</span><p>Caffeine is taken out of the green beans before roasting. Swiss Water uses only water and carbon filters and tastes the mildest. Sugarcane, or EA, uses ethyl acetate made from fermented cane and tends to leave a sweeter, fruitier cup. The CO₂ method uses pressurised carbon dioxide and keeps the most of the original character.</p><p class="v-deck" hidden></p></div>
+      <div><b>Raised beds, patio, mechanical</b><span class="v-where">How the coffee was dried</span><p>Raised beds let air move under the beans and dry them slowly and evenly, which suits naturals and honeys. Patios are quicker and need constant raking. Mechanical dryers finish the job when the weather will not. Slow, even drying keeps a coffee tasting fresh for longer.</p><p class="v-deck" hidden></p></div>
+    </div>
   </section>
   </dialog>
   <dialog id="guideDialog" aria-labelledby="guideTitle">
@@ -1327,6 +1359,10 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
         <span class="grow">Varieties guide</span><span class="chev" aria-hidden="true">›</span>
       </button>
+      <button class="row" id="openProcess" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+        <span class="grow">Processing guide</span><span class="chev" aria-hidden="true">›</span>
+      </button>
       <button class="row" id="exportDeck" type="button">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
         <span class="grow">Export deck</span><span class="hint">JSON</span>
@@ -1352,7 +1388,7 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
       <button class="btn primary" id="goSignIn" type="button" hidden>Sign in</button>
     </div>
     <p class="guide-note" id="deckCounts"></p>
-    <p class="guide-note build" id="buildNo">Version 89</p>
+    <p class="guide-note build" id="buildNo">Version 90</p>
   </div>
 </dialog>
 
@@ -2716,10 +2752,10 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
   });
   $("guideTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) showGuideTab(b.dataset.tab); });
   $("closeGuide").addEventListener("click", () => $("guideDialog").close());
-  const paintVarieties = () => {
-    $("varietyDialog").querySelectorAll("[data-match]").forEach((entry) => {
+  const paintInDeck = (dialog, partsOf) => {
+    $(dialog).querySelectorAll("[data-match]").forEach((entry) => {
       const test = new RegExp(entry.dataset.match, "i"), line = entry.querySelector(".v-deck");
-      const mine = state.coffees.filter((c) => !c.archived && String(c.variety || "").split(",").some((part) => test.test(part.trim())));
+      const mine = state.coffees.filter((c) => !c.archived && partsOf(c).some((part) => test.test(part.trim())));
       line.hidden = !mine.length; line.textContent = "";
       if (!mine.length) return;
       const label = document.createElement("b"); label.textContent = "In your deck";
@@ -2727,11 +2763,17 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
     });
   };
   $("openVarieties").addEventListener("click", () => {
-    paintVarieties();
+    paintInDeck("varietyDialog", (c) => String(c.variety || "").split(","));
     $("varietyDialog").showModal(); $("varietyDialog").scrollTop = 0; $("varietyTitle").focus({ preventScroll: true });
   });
   $("closeVarieties").addEventListener("click", () => $("varietyDialog").close());
-  ["guideDialog", "varietyDialog"].forEach((id) => $(id).addEventListener("close", () => { if ($("accountDialog").open) $("accountTitle").focus({ preventScroll: true }); }));
+  // A card's Process can carry the roast after a dot ("Washed · medium-light"): only what is before it is the process.
+  $("openProcess").addEventListener("click", () => {
+    paintInDeck("processDialog", (c) => [String(c.process || "").split("·")[0]]);
+    $("processDialog").showModal(); $("processDialog").scrollTop = 0; $("processTitle").focus({ preventScroll: true });
+  });
+  $("closeProcess").addEventListener("click", () => $("processDialog").close());
+  ["guideDialog", "varietyDialog", "processDialog"].forEach((id) => $(id).addEventListener("close", () => { if ($("accountDialog").open) $("accountTitle").focus({ preventScroll: true }); }));
   $("grinderSeg").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-g]"); if (!b || b.hidden) return;
     const c = settingsCoffee(); if (!c) return;
