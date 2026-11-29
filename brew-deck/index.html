@@ -1352,7 +1352,7 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
       <button class="btn primary" id="goSignIn" type="button" hidden>Sign in</button>
     </div>
     <p class="guide-note" id="deckCounts"></p>
-    <p class="guide-note build" id="buildNo">Version 87</p>
+    <p class="guide-note build" id="buildNo">Version 88</p>
   </div>
 </dialog>
 
@@ -2719,11 +2719,11 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
   const paintVarieties = () => {
     $("varietyDialog").querySelectorAll("[data-match]").forEach((entry) => {
       const test = new RegExp(entry.dataset.match, "i"), line = entry.querySelector(".v-deck");
-      const mine = state.coffees.filter((c) => String(c.variety || "").split(",").some((part) => test.test(part.trim())));
+      const mine = state.coffees.filter((c) => !c.archived && String(c.variety || "").split(",").some((part) => test.test(part.trim())));
       line.hidden = !mine.length; line.textContent = "";
       if (!mine.length) return;
       const label = document.createElement("b"); label.textContent = "In your deck";
-      line.append(label, " " + mine.sort((a, b) => Number(Boolean(a.archived)) - Number(Boolean(b.archived))).map((c) => c.name).filter((name, at, all) => all.indexOf(name) === at).join(" · "));
+      line.append(label, " " + mine.map((c) => c.name).filter((name, at, all) => all.indexOf(name) === at).join(" · "));
     });
   };
   $("openVarieties").addEventListener("click", () => {
