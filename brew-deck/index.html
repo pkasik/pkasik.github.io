@@ -706,8 +706,8 @@ label.f input[type="search"] { background: var(--chip); min-height: 48px; border
 .who { border: 0; border-radius: 14px; background: var(--bg); padding: 14px 16px; }
 .who .k { font: 600 12.5px/1.2 var(--body); letter-spacing: .06em; } .who .v { font: 500 15.5px/1.3 var(--body); }
 /* Grind guide: one grinder at a time, its two anchor numbers first */
-#guideDialog { background: var(--bg); }
-@media (max-width: 620px) { #guideDialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; } .guide { padding-top: calc(22px + env(safe-area-inset-top, 0px)); } }
+#guideDialog, #varietyDialog { background: var(--bg); }
+@media (max-width: 620px) { #guideDialog, #varietyDialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; } .guide { padding-top: calc(22px + env(safe-area-inset-top, 0px)); } }
 .guide { background: transparent; border-radius: 0; padding: 22px; gap: 16px; }
 .guide h2 { font: 500 27px/1.1 var(--display); }
 .guide-head .btn { border: 0; padding: 0 4px; color: var(--accent-text); }
@@ -926,6 +926,14 @@ body.signed-out .auth { margin-top: 8px; }
 
 /* Signed out: no recipe, no Start bar, no recipe bar, whatever the script last showed. */
 body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { display: none !important; }
+/* Varieties guide: the Grind guide's cards, with a line for where the tree grows and one for the coffees in the deck that are it. */
+#varietyDialog { width: min(680px, 100vw); }
+.v-intro { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
+.variety-grid b { font-size: 19px; }
+.variety-grid .v-where { display: block; margin-top: 4px; font: 500 13px/1.35 var(--body); color: var(--accent-text); }
+.variety-grid p { color: var(--fg); }
+.variety-grid p.v-deck { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.variety-grid p.v-deck b { display: inline; font: 600 13.5px/1.45 var(--body); color: var(--fg); }
 </style>
 </head>
 <body>
@@ -995,9 +1003,54 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
     <div class="rail" id="rail" aria-roledescription="carousel"></div>
   </section>
 
+  <dialog id="varietyDialog" aria-labelledby="varietyTitle">
+  <section class="guide">
+    <div class="guide-head"><h2 id="varietyTitle" tabindex="-1">Varieties</h2><button class="iconbtn" id="closeVarieties" type="button" aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <p class="v-intro">A variety is the kind of coffee tree, as Pinot Noir is a kind of vine. Everything here is Arabica. The variety sets how good a coffee can be, but process and roast change the taste in the cup more: a natural Caturra is further from a washed Caturra than a washed Caturra is from a washed Bourbon.</p>
+    <h3 class="guide-sub">The two old lines</h3>
+    <div class="guide-grid variety-grid">
+      <div data-match="typica|blue mountain|kona"><b>Typica</b><span class="v-where">Yemen → Java → the Americas · clean, sweet, delicate</span><p>One of the two lines that almost all Arabica outside Ethiopia descends from. The Dutch took it from Yemen to Java, and from there it reached the Americas. The tree is tall, yields little and catches disease easily, so much of it has been replaced, but the cup is clean and sweet with gentle acidity. Blue Mountain and Kona are Typica by another name.</p><p class="v-deck" hidden></p></div>
+      <div data-match="^(?!pink).*bourbon"><b>Bourbon</b><span class="v-where">Yemen → Réunion → Latin America, Rwanda, Burundi · round, caramel, red fruit</span><p>The other old line, named after the island of Bourbon (now Réunion), where the French grew it. It gives a little more than Typica and tastes rounder and sweeter: caramel, chocolate, red fruit. Red, Yellow and Orange Bourbon are named for the colour of the ripe cherry. Red Bourbon is the standard tree of Rwanda and Burundi.</p><p class="v-deck" hidden></p></div>
+    </div>
+    <h3 class="guide-sub">Compact trees of Latin America</h3>
+    <div class="guide-grid variety-grid">
+      <div data-match="caturra"><b>Caturra</b><span class="v-where">Brazil → Colombia, Central America · bright citrus, medium body</span><p>A natural dwarf mutation of Bourbon found in Brazil in the early 1900s. The small tree can be planted close together and picks easily, which made it the workhorse of Colombia and Central America. Expect bright citrus acidity and a medium body. Quality climbs with altitude.</p><p class="v-deck" hidden></p></div>
+      <div data-match="catua[ií]"><b>Catuai</b><span class="v-where">Brazil, Honduras, Costa Rica · clean, sweet, nutty</span><p>A cross of Mundo Novo and Caturra bred in Brazil and released in the 1970s. Sturdy, productive and happy in wind and rain. The cup is clean, sweet and nutty: rarely remarkable alone, but a good canvas for careful processing.</p><p class="v-deck" hidden></p></div>
+      <div data-match="mundo novo"><b>Mundo Novo</b><span class="v-where">Brazil · low acidity, heavy body, chocolate and nuts</span><p>A natural cross of Typica and Bourbon found in Brazil in the 1940s. Tall, vigorous and productive, it is the backbone of Brazilian coffee, and so of most espresso blends.</p><p class="v-deck" hidden></p></div>
+      <div data-match="pacas|pacamara|maragog"><b>Pacas and Pacamara</b><span class="v-where">El Salvador · big beans; savoury or vividly fruity</span><p>Pacas is a dwarf Bourbon mutation found in El Salvador in 1949. Pacamara crosses it with Maragogipe, a giant-bean Typica mutation. The beans are huge and the cup is unusual: it swings between savoury and herbal, and floral with vivid tropical fruit, depending on farm and process.</p><p class="v-deck" hidden></p></div>
+    </div>
+    <h3 class="guide-sub">Ethiopia and its travellers</h3>
+    <div class="guide-grid variety-grid">
+      <div data-match="heirloom|landrace"><b>Ethiopian landraces</b><span class="v-where">Ethiopia · floral, tea-like, citrus, stone fruit</span><p>Arabica comes from the forests of south-west Ethiopia, and thousands of local types still grow there. A lot sold as “heirloom” is a mix of whatever grows around the washing station. Washed lots lean to jasmine, lemon and tea. Naturals lean to blueberry and strawberry.</p><p class="v-deck" hidden></p></div>
+      <div data-match="741\d\d"><b>74110, 74112, 74158</b><span class="v-where">Ethiopia (Guji, Sidama, Yirgacheffe) · floral, citrus, peach</span><p>Named selections, not a mix. Ethiopia’s Jimma research centre picked them in 1974 from wild trees in the Metu Bishari forest for their resistance to coffee berry disease, and they are now planted widely in the south. The number is the year and the tree: 74 then 110. They taste like the best of the landraces, only more consistent.</p><p class="v-deck" hidden></p></div>
+      <div data-match="ge[i]?sha"><b>Gesha</b><span class="v-where">Ethiopia → Panama · jasmine, bergamot, peach, tea-like</span><p>Collected near the village of Gesha in Ethiopia in the 1930s and passed through Tanzania and Costa Rica to Panama, where a 2004 competition lot from Hacienda La Esmeralda made it the most famous variety in coffee. Intensely floral, with a light, tea-like body. The tree yields little and wants altitude, hence the price. Also spelled Geisha.</p><p class="v-deck" hidden></p></div>
+      <div data-match="java"><b>Java</b><span class="v-where">Ethiopia → Java → Cameroon, Central America · elegant, floral, tea-like</span><p>Long thought to be a Typica, but genetic testing places it with the Ethiopian landraces. The Dutch brought it to Java, and it later moved to Cameroon and Central America. Long beans and a refined, floral cup, like a gentler Gesha.</p><p class="v-deck" hidden></p></div>
+      <div data-match="pink bourbon"><b>Pink Bourbon</b><span class="v-where">Colombia (Huila) · floral, pink grapefruit, peach</span><p>Not a Bourbon, despite the name. Testing points to Ethiopian landrace ancestry, which explains the cup: floral and juicy, with pink grapefruit and stone fruit. Named for its salmon-pink cherries and grown mostly in the south of Colombia.</p><p class="v-deck" hidden></p></div>
+    </div>
+    <h3 class="guide-sub">Kenya and Uganda</h3>
+    <div class="guide-grid variety-grid">
+      <div data-match="sl[- ]?28|sl[- ]?34"><b>SL28 and SL34</b><span class="v-where">Kenya · blackcurrant, grapefruit, big juicy acidity</span><p>Selected by Scott Agricultural Laboratories in Kenya in the 1930s, hence SL. SL28 is Bourbon-related and stands up to drought. SL34 is closer to Typica and suits wetter, higher ground. Together they are the classic Kenyan cup. Both fall easily to disease.</p><p class="v-deck" hidden></p></div>
+      <div data-match="sl[- ]?14"><b>SL14</b><span class="v-where">Kenya → Uganda · sweet and fruity, softer than SL28</span><p>Another Scott Laboratories selection from the 1930s, related to Typica and tolerant of drought and cold. It is one of the main Arabica trees of Uganda, on Mount Elgon and in the Rwenzori mountains.</p><p class="v-deck" hidden></p></div>
+      <div data-match="ruiru|batian"><b>Ruiru 11 and Batian</b><span class="v-where">Kenya · close to SL, a little less intense</span><p>Kenya’s answer to coffee berry disease and leaf rust, released in 1985 and 2010. Both carry some Timor Hybrid for resistance. Ruiru 11 is a dwarf; Batian is tall and the closer of the two to SL28 in the cup. Most Kenyan lots are a mix of these and the SLs, as farmers plant them side by side.</p><p class="v-deck" hidden></p></div>
+    </div>
+    <h3 class="guide-sub">Bred for resistance</h3>
+    <div class="guide-grid variety-grid">
+      <div data-match="timor|catimor|sarchimor"><b>Timor Hybrid, Catimor, Sarchimor</b><span class="v-where">Worldwide · plainer cup, sometimes woody</span><p>The Timor Hybrid is a natural cross of Arabica and Robusta found on the island of Timor. It resists leaf rust, so breeders crossed it with Caturra (Catimor) and Villa Sarchi (Sarchimor). The early ones tasted flat or astringent. Later selections are much better, and many modern varieties descend from them.</p><p class="v-deck" hidden></p></div>
+      <div data-match="castillo|variedad colombia|^colombia$"><b>Castillo and Colombia</b><span class="v-where">Colombia · red fruit, panela, cocoa</span><p>Bred by Colombia’s coffee research centre from Caturra and the Timor Hybrid: Colombia in the 1980s, Castillo in 2005. Castillo is now the most planted tree in the country. Grown high and processed well, it is hard to tell from Caturra.</p><p class="v-deck" hidden></p></div>
+      <div data-match="f1|centroamericano|h1\b|starmaya"><b>F1 hybrids</b><span class="v-where">Central America · high yield and a high-scoring cup</span><p>First-generation crosses of two very different parents, which makes them vigorous: more fruit, rust resistance and a good cup at once. Centroamericano (H1) crosses a Sarchimor with Rume Sudan, a landrace from South Sudan. Their seeds do not breed true, so every tree comes from a nursery.</p><p class="v-deck" hidden></p></div>
+    </div>
+    <h3 class="guide-sub">Words on a bag that are not varieties</h3>
+    <div class="guide-grid variety-grid">
+      <div><b>Supremo, Excelso, AA, AB</b><span class="v-where">Colombia, Kenya · size grades</span><p>These are grades for the size of the bean, measured with screens. Supremo is the largest Colombian grade and AA the largest Kenyan one. A larger bean roasts more evenly but does not taste better by itself.</p><p class="v-deck" hidden></p></div>
+      <div data-match="mixed|various"><b>Heirloom, mixed, various</b><span class="v-where">Anywhere · a blend of local trees</span><p>The lot was not separated by variety. That is normal for smallholder coffee, where many farms deliver to one washing station.</p><p class="v-deck" hidden></p></div>
+    </div>
+    <h3 class="guide-sub">The other species</h3>
+    <p class="v-intro">Robusta (Coffea canephora) is hardier, has about twice the caffeine and tastes heavier and more bitter; it goes into espresso blends and instant coffee. Liberica and its relative Excelsa are rare, with big beans and a smoky, jackfruit-like cup, grown mostly in Malaysia and the Philippines. Eugenioides, one of Arabica’s two parents, is very sweet, very low in caffeine and seen now and then in competitions.</p>
+  </section>
+  </dialog>
   <dialog id="guideDialog" aria-labelledby="guideTitle">
   <section class="guide" id="guide" data-tab="casa">
-    <div class="guide-head"><h2 id="guideTitle" tabindex="-1">Grind guide</h2><button class="btn quiet" id="closeGuide" type="button" aria-label="Close">Close</button></div>
+    <div class="guide-head"><h2 id="guideTitle" tabindex="-1">Grind guide</h2><button class="iconbtn" id="closeGuide" type="button" aria-label="Close"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
     <div class="guide-tabs" id="guideTabs" role="tablist" aria-label="Guide sections">
       <button type="button" role="tab" data-tab="casa" aria-selected="true">Casa</button><button type="button" role="tab" data-tab="c40" aria-selected="false">C40 · Red Clix</button><button type="button" role="tab" data-tab="ode" aria-selected="false">Ode</button><button type="button" role="tab" data-tab="pour" aria-selected="false">Pouring</button>
     </div>
@@ -1268,7 +1321,11 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
     <div class="menu-list">
       <button class="row" id="openGuide" type="button">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-        <span class="grow">Grind guide</span><span class="hint">Casa · C40 · Ode</span><span class="chev" aria-hidden="true">›</span>
+        <span class="grow">Grind guide</span><span class="chev" aria-hidden="true">›</span>
+      </button>
+      <button class="row" id="openVarieties" type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
+        <span class="grow">Varieties guide</span><span class="chev" aria-hidden="true">›</span>
       </button>
       <button class="row" id="exportDeck" type="button">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
@@ -1295,7 +1352,7 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
       <button class="btn primary" id="goSignIn" type="button" hidden>Sign in</button>
     </div>
     <p class="guide-note" id="deckCounts"></p>
-    <p class="guide-note build" id="buildNo">Version 86</p>
+    <p class="guide-note build" id="buildNo">Version 87</p>
   </div>
 </dialog>
 
@@ -2659,6 +2716,21 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
   });
   $("guideTabs").addEventListener("click", (e) => { const b = e.target.closest("button[data-tab]"); if (b) showGuideTab(b.dataset.tab); });
   $("closeGuide").addEventListener("click", () => $("guideDialog").close());
+  const paintVarieties = () => {
+    $("varietyDialog").querySelectorAll("[data-match]").forEach((entry) => {
+      const test = new RegExp(entry.dataset.match, "i"), line = entry.querySelector(".v-deck");
+      const mine = state.coffees.filter((c) => String(c.variety || "").split(",").some((part) => test.test(part.trim())));
+      line.hidden = !mine.length; line.textContent = "";
+      if (!mine.length) return;
+      const label = document.createElement("b"); label.textContent = "In your deck";
+      line.append(label, " " + mine.sort((a, b) => Number(Boolean(a.archived)) - Number(Boolean(b.archived))).map((c) => c.name).filter((name, at, all) => all.indexOf(name) === at).join(" · "));
+    });
+  };
+  $("openVarieties").addEventListener("click", () => {
+    paintVarieties();
+    $("accountDialog").close(); $("varietyDialog").showModal(); $("varietyDialog").scrollTop = 0; $("varietyTitle").focus({ preventScroll: true });
+  });
+  $("closeVarieties").addEventListener("click", () => $("varietyDialog").close());
   $("grinderSeg").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-g]"); if (!b || b.hidden) return;
     const c = settingsCoffee(); if (!c) return;
