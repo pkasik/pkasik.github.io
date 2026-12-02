@@ -1089,14 +1089,14 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
     <h3 class="guide-sub" data-g="c40">Comandante C40 MK4 · Red Clix</h3>
     <div class="guide-grid" id="guideC40" data-g="c40">
       <div><b>≈ 15 µm per click</b><p>Comandante C40 MK4 with Red Clix. Two clicks (30 µm) is the smallest change worth tasting; three clicks is a real step, about one Casa number.</p></div>
-      <div><b>Casa 1.5.0 ≈ 50 clicks</b><p>The deck converts each Casa setting through its micron estimate. Expect to land 2–4 clicks finer than the number shown: the C40 makes fewer fines, so it needs a little less gap for the same extraction.</p></div>
+      <div><b>Casa 1.4.0 ≈ 48 clicks</b><p>The deck converts each Casa setting through its micron estimate. Expect to land 2–4 clicks finer than the number shown: the C40 makes fewer fines, so it needs a little less gap for the same extraction.</p></div>
       <div><b>Fast, thin or sour</b><p>2 clicks finer, then 3 more if the cup doesn't move. Change temperature only once the drawdown lands in the window.</p></div>
       <div><b>Slow, drying or bitter</b><p>2 clicks coarser, or drop 1°C. On naturals that read winey after a fast brew, go finer first, not cooler.</p></div>
     </div>
     <h3 class="guide-sub" data-g="casa">Lagom Casa</h3>
     <div class="guide-grid" id="guideCasa" data-g="casa">
-      <div><b>≈ 10 µm per mark</b><p>Settings read rotation.number.tenth, the way Honest Coffee Guide writes them: 1.4.4 is one full turn, past the 4, four tenths of the way to the 5. The dial has four marks between numbers, so each mark is 2 in the last digit and 1.4.4 is the 2nd mark after the 4. A number is about 50 µm. One mark is the smallest change worth tasting; two is a real step.</p></div>
-      <div><b>1.4.0 ≈ 700 µm</b><p>Your anchor, and where a new card starts. Most coffees have been best at 1.4.0 to 1.4.4. Coffees that drain slowly, the Ethiopians above all, have needed 1.4.8 to 1.5.0. Nothing coarser than 1.5.0 has matched them. Honest Coffee Guide's V60 band for the Casa runs 0.8.5 to 1.4.7 (about 425–735 µm).</p></div>
+      <div><b>≈ 10 µm per mark</b><p>Settings read rotation.number.tenth, the way Honest Coffee Guide writes them: 1.4.4 is one full turn, past the 4, four tenths of the way to the 5. The dial has four marks between numbers, so each mark is 2 in the last digit and 1.4.4 is the 2nd mark after the 4. A number is about 50 µm. One mark is the smallest change worth tasting; two is a real step. On your grinder the burrs meet 2 marks below 0, so every setting is about 20 µm coarser than the same number on a Casa zeroed at the mark. The figures here allow for that.</p></div>
+      <div><b>1.4.0 ≈ 720 µm</b><p>Your anchor, and where a new card starts. Most coffees have been best at 1.4.0 to 1.4.4. Coffees that drain slowly, the Ethiopians above all, have needed 1.4.8 to 1.5.0. Nothing coarser than 1.5.0 has matched them. Honest Coffee Guide's V60 band for the Casa runs 0.8.5 to 1.4.7 (about 425–735 µm), which is 0.8.1 to 1.4.3 on your dial.</p></div>
       <div><b>Fast, thin or sour</b><p>2 marks finer, then a full number if the cup doesn't move. Change temperature only once the drawdown lands in the window.</p></div>
       <div><b>Slow and drying or bitter</b><p>The brew ran past its window. 2 marks coarser, or a faster paper (Abaca or PURE.F) at the same grind.</p></div>
       <div><b>Fast and bitter or winey</b><p>The brew finished early and still tastes harsh. 2 marks finer first, then 1–2°C cooler. Going coarser here makes it worse.</p></div>
@@ -1104,7 +1104,7 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
     <h3 class="guide-sub" data-g="ode">Fellow Ode Gen 2 · stock Gen 2 burrs</h3>
     <div class="guide-grid" id="guideOde" data-g="ode">
       <div><b>≈ 30 µm per click</b><p>Dial 1–11 with two clicks between numbers, so "6.1" is one click past 6. A click is the smallest change worth tasting; a full number (≈ 90 µm) is a big step, nearly two Casa numbers.</p></div>
-      <div><b>Casa 1.5.0 ≈ 6.1</b><p>The deck converts each Casa setting through its micron estimate (Ode range ≈ 275–1160 µm). The Gen 2 flat burrs make a similar, clean particle spread to the Casa, so expect to land within a click of the number shown.</p></div>
+      <div><b>Casa 1.4.0 ≈ 6</b><p>The deck converts each Casa setting through its micron estimate (Ode range ≈ 275–1160 µm). The Gen 2 flat burrs make a similar, clean particle spread to the Casa, so expect to land within a click of the number shown.</p></div>
       <div><b>Fast, thin or sour</b><p>1 click finer, then 2 more if the cup doesn't move. Change temperature only once the drawdown lands in the window.</p></div>
       <div><b>Slow, drying or bitter</b><p>1 click coarser, or drop 1°C. On naturals that read winey after a fast brew, go finer first, not cooler.</p></div>
     </div>
@@ -1559,15 +1559,18 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
     if (m) { const frac = FRAC[m[1]], n = Number(m[2]); return n > 15 ? 15 + (n - 15) * frac : 15 - (15 - n) * frac; }
     return null;
   };
-  const micronsOf = (s) => { const v = dialValue(s); return v === null ? "" : `≈ ${Math.round(v * 50 / 5) * 5} µm`; };
+  // This Casa's burrs meet 2 marks below the 0 on its dial, so every setting is 2 marks (≈ 20 µm) wider than its number says.
+  const CASA_ZERO_UM = 20;
+  const casaUm = (v) => v * 50 + CASA_ZERO_UM;
+  const micronsOf = (s) => { const v = dialValue(s); return v === null ? "" : `≈ ${Math.round(casaUm(v) / 5) * 5} µm`; };
   // Comandante C40 MK4 with Red Clix: ~15 µm per click, so clicks ≈ Casa microns / 15.
   const C40_UM_PER_CLICK = 15;
-  const c40Of = (s) => { const v = dialValue(s); return v === null ? null : Math.round(v * 50 / C40_UM_PER_CLICK); };
+  const c40Of = (s) => { const v = dialValue(s); return v === null ? null : Math.round(casaUm(v) / C40_UM_PER_CLICK); };
   // Fellow Ode Gen 2 with the stock Gen 2 burrs: dial 1–11 with two clicks between numbers (31 steps) over ≈ 275–1160 µm, so ≈ 29.5 µm per click. "6.1" = one click past 6.
   const ODE_MIN_UM = 275, ODE_UM_PER_CLICK = 29.5;
   const odeOf = (s) => {
     const v = dialValue(s); if (v === null) return null;
-    const steps = Math.min(30, Math.max(0, Math.round((v * 50 - ODE_MIN_UM) / ODE_UM_PER_CLICK)));
+    const steps = Math.min(30, Math.max(0, Math.round((casaUm(v) - ODE_MIN_UM) / ODE_UM_PER_CLICK)));
     const n = 1 + Math.floor(steps / 3), k = steps % 3;
     return k ? `${n}.${k}` : String(n);
   };
