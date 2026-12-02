@@ -934,6 +934,9 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
 .variety-grid p { color: var(--fg); }
 .variety-grid p.v-deck { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
 .variety-grid p.v-deck b { display: inline; font: 600 13.5px/1.45 var(--body); color: var(--fg); }
+/* Brew timer: each pour's flow rate, beside its name. */
+.timer-steps b em { margin-left: 8px; font: 400 14px/1 var(--body); font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.timer-steps li.active b em { color: var(--accent-text); font-weight: 500; }
 </style>
 </head>
 <body>
@@ -1389,7 +1392,7 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
       <button class="btn primary" id="goSignIn" type="button" hidden>Sign in</button>
     </div>
     <p class="guide-note" id="deckCounts"></p>
-    <p class="guide-note build" id="buildNo">Version 92</p>
+    <p class="guide-note build" id="buildNo">Version 93</p>
   </div>
 </dialog>
 
@@ -2853,7 +2856,8 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
   const renderTimerSteps = (activeIdx, doneBefore) => {
     const tl = timer.tl, cls = (i) => (i === activeIdx ? "active" : i < doneBefore ? "done" : "");
     const rows = tl.steps.map((st, i) => { const [title, more] = pourWords(st.action, st.label, i, timer.esp);
-      return `<li class="${cls(i)}"><i class="pt"></i><time>${mmss(st.t)}</time><div><b>${esc(title)}</b>${more ? `<span>${esc(more)}</span>` : ""}</div></li>`; });
+      const flow = !timer.esp && st.rate && st.to ? `<em>${st.rate} g/s</em>` : ""; // how fast to pour, beside the pour's name so the row keeps its height
+      return `<li class="${cls(i)}"><i class="pt"></i><time>${mmss(st.t)}</time><div><b>${esc(title)}${flow}</b>${more ? `<span>${esc(more)}</span>` : ""}</div></li>`; });
     if (!timer.esp && tl.winStart !== null && tl.winEnd !== null) rows.push(`<li class="${timer.elapsed >= tl.winStart ? "active" : ""}"><i class="pt"></i><time>${mmss(tl.winStart)}</time><div><b>Finish by ${mmss(tl.winEnd)}</b></div></li>`);
     $("t_steps").innerHTML = rows.join("");
   };
