@@ -934,9 +934,9 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
 .variety-grid p { color: var(--fg); }
 .variety-grid p.v-deck { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
 .variety-grid p.v-deck b { display: inline; font: 600 13.5px/1.45 var(--body); color: var(--fg); }
-/* Brew timer: each pour's flow rate, beside its name. */
-.timer-steps b em { margin-left: 8px; font: 400 14px/1 var(--body); font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.timer-steps li.active b em { color: var(--accent-text); font-weight: 500; }
+/* Brew timer: the pour's flow rate closes the sentence that says how to pour. */
+.timer-clock .agiline b { font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.timer-clock .agiline { white-space: nowrap; font-size: min(14px, 3.6vw); }
 </style>
 </head>
 <body>
@@ -1392,7 +1392,7 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
       <button class="btn primary" id="goSignIn" type="button" hidden>Sign in</button>
     </div>
     <p class="guide-note" id="deckCounts"></p>
-    <p class="guide-note build" id="buildNo">Version 93</p>
+    <p class="guide-note build" id="buildNo">Version 94</p>
   </div>
 </dialog>
 
@@ -1600,9 +1600,9 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
   // (agitation: 1, 2 or 3); otherwise it is read from the pour's own words, leaving out what they say about a swirl or a stir, which are
   // steps of their own. A pour whose words say nothing either way is Medium. Steps that add no water have no level.
   const AGITATION = {
-    1: { word: "Gentle", cue: "spout low, thin stream", bed: "the bed barely moves" },
-    2: { word: "Medium", cue: "about 5 cm up, steady stream", bed: "the bed turns over slowly" },
-    3: { word: "Strong", cue: "8–10 cm up or kettle fully open", bed: "the stream digs in and the grounds churn" },
+    1: { word: "Gentle", cue: "spout low, thin stream", join: " of ", bed: "the bed barely moves" },
+    2: { word: "Medium", cue: "about 5 cm up, steady stream", join: " of ", bed: "the bed turns over slowly" },
+    3: { word: "Strong", cue: "8–10 cm up or kettle fully open", join: ", ", bed: "the stream digs in and the grounds churn" },
   };
   const agitationOf = (p) => {
     if (!grams(p.to)) return 0;
@@ -2856,8 +2856,7 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
   const renderTimerSteps = (activeIdx, doneBefore) => {
     const tl = timer.tl, cls = (i) => (i === activeIdx ? "active" : i < doneBefore ? "done" : "");
     const rows = tl.steps.map((st, i) => { const [title, more] = pourWords(st.action, st.label, i, timer.esp);
-      const flow = !timer.esp && st.rate && st.to ? `<em>${st.rate} g/s</em>` : ""; // how fast to pour, beside the pour's name so the row keeps its height
-      return `<li class="${cls(i)}"><i class="pt"></i><time>${mmss(st.t)}</time><div><b>${esc(title)}${flow}</b>${more ? `<span>${esc(more)}</span>` : ""}</div></li>`; });
+      return `<li class="${cls(i)}"><i class="pt"></i><time>${mmss(st.t)}</time><div><b>${esc(title)}</b>${more ? `<span>${esc(more)}</span>` : ""}</div></li>`; });
     if (!timer.esp && tl.winStart !== null && tl.winEnd !== null) rows.push(`<li class="${timer.elapsed >= tl.winStart ? "active" : ""}"><i class="pt"></i><time>${mmss(tl.winStart)}</time><div><b>Finish by ${mmss(tl.winEnd)}</b></div></li>`);
     $("t_steps").innerHTML = rows.join("");
   };
@@ -2915,7 +2914,11 @@ body.signed-out #deck, body.signed-out #actionBar, body.signed-out .cardbar { di
     document.querySelector("#timerDialog .timer-wrap").classList.toggle("running", timer.running);
     // The level for the pour in hand, or the one coming next.
     const agiStep = pouring ? s : (!timer.esp && next && next.pour && (!s || t >= (s.pour ? s.end : s.t)) ? next : null), agiLevel = agiStep ? agiStep.agitation : 0;
-    $("t_agi").innerHTML = agiLevel ? `${pouring ? "" : "Next: "}<span class="agi"><span aria-hidden="true">${agitationDots(agiLevel)}</span> ${AGITATION[agiLevel].word}</span> · ${esc(AGITATION[agiLevel].cue)}` : "";
+    // With a flow rate the line is one sentence, dots first: "●●○ About 5 cm up, steady stream of 6 g/s". The level's word stays for screen readers.
+    const agi = AGITATION[agiLevel], cueText = agi ? (pouring ? agi.cue.charAt(0).toUpperCase() + agi.cue.slice(1) : agi.cue) : "";
+    $("t_agi").innerHTML = !agi ? "" : agiStep.rate
+      ? `${pouring ? "" : "Next: "}<span class="agi"><span role="img" aria-label="${agi.word} agitation">${agitationDots(agiLevel)}</span></span> ${esc(cueText)}${agi.join}<b>${agiStep.rate} g/s</b>`
+      : `${pouring ? "" : "Next: "}<span class="agi"><span aria-hidden="true">${agitationDots(agiLevel)}</span> ${agi.word}</span> · ${esc(agi.cue)}`;
     $("t_water").textContent = `${Math.round(w)} g`;
     $("t_goal").textContent = tl.total ? `of ${tl.total} g ${timer.esp ? "in the cup" : "poured"}` : goal;
     $("t_bar").style.width = `${tl.total ? Math.min(100, (w / tl.total) * 100) : 0}%`;
